@@ -12,7 +12,10 @@ addons:
     tag_policy:
       visible_keys:
         - repository
+    # sha256 of the canonical v1 permission manifest. Recalculate whenever
+    # capabilities or tag_policy changes; dynamic registration obtains this
+    # value from /.well-known/ccplant-addon.json automatically.
+    manifest_digest: a3c995be93b9dea15ee95c2e07a0bc102e23d22e13d223ce0a5e418cc5968a53
     artifact:
       image: ghcr.io/ccplant/code-review-addon@sha256:<release-digest>
       signer: https://github.com/ccplant/ccplant/.github/workflows/code-review-addon-release.yml@refs/tags/v*
-

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "permissions": {
+    "capabilities": [
+      "session-profiles.read",
+      "webhooks.create"
+    ],
+    "tag_policy": {
+      "visible_keys": [
+        "repository"
+      ]
+    }
+  }
+}
