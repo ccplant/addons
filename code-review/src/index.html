@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="ccplant-parent-origin" content="__CCPLANT_PARENT_ORIGIN__">
+    <meta name="color-scheme" content="light">
+    <title>Code review · ccplant addon</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="masthead">
+        <div class="mark" aria-hidden="true">CR</div>
+        <div>
+          <p class="context">GitHub pull requests</p>
+          <h1>Start the right review, at the right moment.</h1>
+          <p class="intro">Turn a repository event into a focused ccplant session. The review instruction stays constrained to installed skill commands.</p>
+        </div>
+        <div class="boundary"><span></span>Runs through ccplant’s trusted broker</div>
+      </header>
+
+      <div id="status" class="status" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
+
+      <form id="review-form" class="workbench">
+        <div class="editor">
+          <section class="form-section" aria-labelledby="source-heading">
+            <div class="section-heading"><span>1</span><div><h2 id="source-heading">Watch a repository</h2><p>The webhook accepts events from this repository only.</p></div></div>
+            <label class="field"><span>Repository</span><input name="repository" required maxlength="200" pattern="[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+" placeholder="acme/payments" autocomplete="off"><small>Use the exact owner/repository name.</small></label>
+          </section>
+
+          <section class="form-section" aria-labelledby="moment-heading">
+            <div class="section-heading"><span>2</span><div><h2 id="moment-heading">Choose review moments</h2><p>Each selected moment becomes an explicit GitHub trigger.</p></div></div>
+            <fieldset class="trigger-grid"><legend class="sr-only">Review moments</legend>
+              <label class="trigger"><input type="checkbox" name="trigger" value="opened" checked><span class="trigger-check">✓</span><strong>PR created</strong><small>When a pull request is opened</small></label>
+              <label class="trigger"><input type="checkbox" name="trigger" value="labeled"><span class="trigger-check">✓</span><strong>Label added</strong><small>When a chosen label is applied</small></label>
+              <label class="trigger"><input type="checkbox" name="trigger" value="commented"><span class="trigger-check">✓</span><strong>PR comment</strong><small>When a new comment is posted</small></label>
+            </fieldset>
+            <label id="label-row" class="field compact" hidden><span>Trigger label</span><input name="label" maxlength="100" placeholder="needs-review"><small>Exact, case-sensitive GitHub label.</small></label>
+            <label class="switch-row"><input type="checkbox" name="authorOnly"><span class="switch" aria-hidden="true"></span><span><strong>Only when the PR author performs the action</strong><small>Comments and label actions from other people are ignored.</small></span></label>
+          </section>
+
+          <section class="form-section" aria-labelledby="session-heading">
+            <div class="section-heading"><span>3</span><div><h2 id="session-heading">Define the review session</h2><p>The profile supplies runtime settings; commands supply the complete prompt.</p></div></div>
+            <label class="field"><span>Session profile</span><select id="profile" name="profile" required><option value="">Loading profiles…</option></select><small>Only the profile name and ID are disclosed to this addon.</small></label>
+            <label class="field"><span>Skill slash commands</span><textarea id="commands" name="commands" required rows="4" spellcheck="false" placeholder="/review-pr&#10;/check-tests">/review-pr</textarea><small>One command per line. Arguments and free-form prompt text are not accepted.</small></label>
+          </section>
+        </div>
+
+        <aside class="review-card" aria-labelledby="review-heading">
+          <div class="review-pin" aria-hidden="true"></div>
+          <p class="review-kicker">Webhook draft</p>
+          <h2 id="review-heading">Review route</h2>
+          <dl>
+            <div><dt>Repository</dt><dd id="summary-repository">owner/repository</dd></div>
+            <div><dt>Starts on</dt><dd id="summary-triggers">PR created</dd></div>
+            <div><dt>Profile</dt><dd id="summary-profile">Loading profiles…</dd></div>
+            <div><dt>Prompt</dt><dd id="summary-commands" class="commands">/review-pr</dd></div>
+          </dl>
+          <div class="guardrail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9l-7 7Z"/></svg><p><strong>Prompt guardrail</strong><br>Only slash commands are serialized into the session message.</p></div>
+          <button id="create" type="submit">Create review webhook</button>
+          <p class="secret-note">GitHub’s webhook secret appears once in the trusted ccplant shell, never inside this addon.</p>
+        </aside>
+      </form>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
+

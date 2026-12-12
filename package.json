@@ -1,0 +1,12 @@
+{
+  "name": "@ccplant/addons",
+  "private": true,
+  "workspaces": [
+    "*/"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "check": "npm run test && npm run build"
+  }
+}
