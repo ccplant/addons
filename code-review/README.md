@@ -8,7 +8,7 @@
 - `postMessage` は build 時に固定した ccplant origin だけを送受信先にします。
 - timeout retry は同じ request ID を再利用し、trusted broker の重複排除に委ねます。
 - `/.well-known/ccplant-addon.json` で必要な capability と tag policy を宣言します。ccplant は登録時と実行時にこの manifest を取得し、承認済み digest と一致する場合だけ broker を有効にします。
-- 必要な capability は `webhooks.create` と `session-profiles.read` だけです。
+- 必要な capability は、この addon が作成した review Webhook の一覧表示に使う `webhooks.read`、作成に使う `webhooks.create`、profile 選択に使う `session-profiles.read` だけです。
 - profile 一覧は trusted broker が `id`, `name`, `description`, scope metadata だけに削減します。profile config や secret は addon に返りません。
 - GitHub webhook secret は trusted ccplant shell に一度だけ表示されます。
 - 作成対象は Webhook 1 component だけなので、複数 resource 間の partial state や cleanup は発生しません。
