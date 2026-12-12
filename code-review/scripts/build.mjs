@@ -15,5 +15,7 @@ await cp(source, output, { recursive: true })
 const htmlPath = resolve(output, 'index.html')
 const html = await readFile(htmlPath, 'utf8')
 await writeFile(htmlPath, html.replace('__CCPLANT_PARENT_ORIGIN__', parentOrigin))
-await writeFile(resolve(output, 'headers.conf'), `add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors ${parentOrigin}" always;\nadd_header Referrer-Policy "no-referrer" always;\nadd_header X-Content-Type-Options "nosniff" always;\n`)
-
+const contentSecurityPolicy = `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors ${parentOrigin}`
+await writeFile(resolve(output, 'headers.conf'), `add_header Content-Security-Policy "${contentSecurityPolicy}" always;\nadd_header Referrer-Policy "no-referrer" always;\nadd_header X-Content-Type-Options "nosniff" always;\n`)
+await writeFile(resolve(output, '_headers'), `/*\n  Content-Security-Policy: ${contentSecurityPolicy}\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n`)
+await writeFile(resolve(output, '.assetsignore'), 'headers.conf\n')

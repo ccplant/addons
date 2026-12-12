@@ -62,8 +62,7 @@ async function loadProfiles() {
 
 form.addEventListener('input', updateSummary)
 form.addEventListener('change', updateSummary)
-form.addEventListener('submit', async (event) => {
-  event.preventDefault()
+submit.addEventListener('click', async () => {
   if (!form.reportValidity()) return
   submit.disabled = true
   submit.textContent = 'Creating review webhook…'

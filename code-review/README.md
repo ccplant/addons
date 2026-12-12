@@ -21,6 +21,18 @@ CCPLANT_PARENT_ORIGIN=https://ccplant.example.com npm run build
 ```
 
 `dist/headers.conf` には、その origin だけを許可する `frame-ancestors` と、`connect-src 'none'` を含む CSP が生成されます。
+Cloudflare Workers Static Assets 用の `dist/_headers` も同じポリシーで生成されます。
+
+### Cloudflare Workers
+
+専用 Worker へ静的assetsをデプロイできます。必ず対象ccplant originを固定してbuildしてからdeployしてください。
+
+```bash
+CCPLANT_PARENT_ORIGIN=https://ccplant.example.com npm run build
+npm run deploy
+```
+
+`wrangler.jsonc` は addon 専用の `workers.dev` originを作成し、`dist/` だけを公開します。`headers.conf` はCloudflareへuploadされません。
 
 ## Image and deployment
 
