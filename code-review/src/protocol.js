@@ -57,6 +57,7 @@ export class AddonClient {
     await this.ready()
     const capability = action === 'instance.start' ? null : {
       'webhooks.create': 'webhooks.create',
+      'webhooks.list': 'webhooks.read',
       'profiles.list': 'session-profiles.read',
     }[action]
     if (capability && !this.capabilities.has(capability)) throw new BrokerError('capability_denied', `${capability} is not granted`)

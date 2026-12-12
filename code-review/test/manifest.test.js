@@ -11,7 +11,7 @@ test('publishes the least-privilege ccplant permission manifest', async () => {
   assert.deepEqual(manifest, {
     version: 1,
     permissions: {
-      capabilities: ['session-profiles.read', 'webhooks.create'],
+      capabilities: ['session-profiles.read', 'webhooks.read', 'webhooks.create'],
       tag_policy: { visible_keys: ['repository'] },
     },
   })

@@ -8,7 +8,7 @@ class FakeSource {
   emit(event) { this.listener?.(event) }
 }
 
-function setup(capabilities = ['webhooks.create', 'session-profiles.read']) {
+function setup(capabilities = ['webhooks.create', 'webhooks.read', 'session-profiles.read']) {
   const source = new FakeSource()
   const messages = []
   const target = { postMessage: (message, origin) => messages.push({ message, origin }) }
@@ -46,6 +46,21 @@ test('suppresses duplicate responses and duplicate request IDs', async () => {
 test('denies actions whose capability was not announced', async () => {
   const { client } = setup([])
   await assert.rejects(client.request('webhooks.create', {}), (error) => error instanceof BrokerError && error.code === 'capability_denied')
+  await assert.rejects(client.request('webhooks.list', {}), (error) => error instanceof BrokerError && error.code === 'capability_denied')
+  client.destroy()
+})
+
+test('requests only addon-owned webhooks through the broker list action', async () => {
+  const { client, source, target, messages } = setup()
+  const pending = client.request('webhooks.list', {}, 'list-webhooks')
+  await nextTurn()
+  assert.equal(messages[0].message.action, 'webhooks.list')
+  assert.deepEqual(messages[0].message.payload, {})
+  source.emit({ source: target, origin: 'https://ccplant.example.com', data: {
+    version: 1, addon: 'code-review', request_id: 'list-webhooks', ok: true,
+    result: { webhooks: [{ id: 'review-1', name: 'acme/service code review' }] },
+  } })
+  assert.deepEqual(await pending, { webhooks: [{ id: 'review-1', name: 'acme/service code review' }] })
   client.destroy()
 })
 

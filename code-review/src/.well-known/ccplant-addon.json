@@ -3,6 +3,7 @@
   "permissions": {
     "capabilities": [
       "session-profiles.read",
+      "webhooks.read",
       "webhooks.create"
     ],
     "tag_policy": {

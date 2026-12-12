@@ -9,6 +9,11 @@ const profile = document.querySelector('#profile')
 const commands = document.querySelector('#commands')
 const status = document.querySelector('#status')
 const submit = document.querySelector('#create')
+const refreshWebhooks = document.querySelector('#refresh-webhooks')
+const webhookList = document.querySelector('#webhook-list')
+const webhookLoading = document.querySelector('#webhook-loading')
+const webhookEmpty = document.querySelector('#webhook-empty')
+const webhookCount = document.querySelector('#webhook-count')
 const labelRow = document.querySelector('#label-row')
 const summaryRepository = document.querySelector('#summary-repository')
 const summaryTriggers = document.querySelector('#summary-triggers')
@@ -45,8 +50,8 @@ function showStatus(kind, title, detail = '') {
 async function loadProfiles() {
   try {
     const ready = await client.ready()
-    if (!ready.capabilities.has('webhooks.create') || !ready.capabilities.has('session-profiles.read')) {
-      throw new Error('This addon needs webhooks.create and session-profiles.read')
+    if (!ready.capabilities.has('webhooks.create') || !ready.capabilities.has('webhooks.read') || !ready.capabilities.has('session-profiles.read')) {
+      throw new Error('This addon needs webhooks.create, webhooks.read, and session-profiles.read')
     }
     const result = await client.request('profiles.list', {})
     profile.replaceChildren(new Option('Choose a profile', ''))
@@ -60,8 +65,59 @@ async function loadProfiles() {
   }
 }
 
+function formatDate(value) {
+  if (!value) return 'Created date unavailable'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? 'Created date unavailable' : `Created ${date.toLocaleDateString()}`
+}
+
+function renderWebhooks(webhooks) {
+  webhookList.replaceChildren()
+  webhookCount.textContent = String(webhooks.length)
+  webhookEmpty.hidden = webhooks.length !== 0
+  for (const webhook of webhooks) {
+    const item = document.createElement('li')
+    item.className = 'webhook-item'
+    const title = document.createElement('div')
+    title.className = 'webhook-title'
+    const name = document.createElement('strong')
+    name.textContent = webhook.name || 'Review webhook'
+    const state = document.createElement('span')
+    state.className = 'webhook-status'
+    state.dataset.status = webhook.status || 'unknown'
+    state.textContent = webhook.status || 'unknown'
+    title.append(name, state)
+    const repository = document.createElement('p')
+    repository.className = 'webhook-repository'
+    repository.textContent = webhook.labels?.repository || 'Repository unavailable'
+    const meta = document.createElement('p')
+    meta.className = 'webhook-meta'
+    meta.textContent = `${formatDate(webhook.created_at)} · ${webhook.has_secret ? 'Secret configured' : 'No secret'}`
+    item.append(title, repository, meta)
+    webhookList.append(item)
+  }
+}
+
+async function loadWebhooks() {
+  refreshWebhooks.disabled = true
+  webhookLoading.hidden = false
+  webhookEmpty.hidden = true
+  try {
+    const result = await client.request('webhooks.list', {})
+    renderWebhooks(result.webhooks || [])
+  } catch (error) {
+    webhookList.replaceChildren()
+    webhookCount.textContent = '–'
+    showStatus('error', 'Could not load review webhooks', error.message)
+  } finally {
+    webhookLoading.hidden = true
+    refreshWebhooks.disabled = false
+  }
+}
+
 form.addEventListener('input', updateSummary)
 form.addEventListener('change', updateSummary)
+refreshWebhooks.addEventListener('click', () => void loadWebhooks())
 submit.addEventListener('click', async () => {
   if (!form.reportValidity()) return
   submit.disabled = true
@@ -83,6 +139,7 @@ submit.addEventListener('click', async () => {
       resource,
     })
     showStatus('success', 'Review webhook created', `Webhook ${created.name || resource.name} is ready. Copy its secret from the trusted ccplant dialog into GitHub.`)
+    await loadWebhooks()
     form.reset()
     updateSummary()
   } catch (error) {
@@ -95,3 +152,4 @@ submit.addEventListener('click', async () => {
 
 updateSummary()
 void loadProfiles()
+void loadWebhooks()
