@@ -7,6 +7,7 @@
 - ccplant API、cookie、token、webhook secret を直接読みません。
 - `postMessage` は build 時に固定した ccplant origin だけを送受信先にします。
 - timeout retry は同じ request ID を再利用し、trusted broker の重複排除に委ねます。
+- `/.well-known/ccplant-addon.json` で必要な capability と tag policy を宣言します。ccplant は登録時と実行時にこの manifest を取得し、承認済み digest と一致する場合だけ broker を有効にします。
 - 必要な capability は `webhooks.create` と `session-profiles.read` だけです。
 - profile 一覧は trusted broker が `id`, `name`, `description`, scope metadata だけに削減します。profile config や secret は addon に返りません。
 - GitHub webhook secret は trusted ccplant shell に一度だけ表示されます。
@@ -22,6 +23,7 @@ CCPLANT_PARENT_ORIGIN=https://ccplant.example.com npm run build
 
 `dist/headers.conf` には、その origin だけを許可する `frame-ancestors` と、`connect-src 'none'` を含む CSP が生成されます。
 Cloudflare Workers Static Assets 用の `dist/_headers` も同じポリシーで生成されます。
+permission manifest は `dist/.well-known/ccplant-addon.json` に出力されます。権限または tag policy を変更した場合、利用者は ccplant 上で新しい manifest を再承認する必要があります。
 
 ### Cloudflare Workers
 
