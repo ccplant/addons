@@ -1,0 +1,18 @@
+addons:
+  code-review:
+    enabled: true
+    display_name: Code review
+    description: GitHub PR eventsからskill限定のreview sessionを開始する
+    publisher: ccplant
+    ui_origin: https://code-review.addons.example.net
+    access: authenticated
+    capabilities:
+      - session-profiles.read
+      - webhooks.create
+    tag_policy:
+      visible_keys:
+        - repository
+    artifact:
+      image: ghcr.io/ccplant/code-review-addon@sha256:<release-digest>
+      signer: https://github.com/ccplant/ccplant/.github/workflows/code-review-addon-release.yml@refs/tags/v*
+
