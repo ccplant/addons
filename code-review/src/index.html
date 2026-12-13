@@ -1,76 +1,104 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="ccplant-parent-origin" content="__CCPLANT_PARENT_ORIGIN__">
     <meta name="color-scheme" content="light">
-    <title>Code review · ccplant addon</title>
+    <title>コードレビュー · ccplant addon</title>
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
     <main class="page-shell">
       <header class="page-heading">
         <div>
-          <h1>Code review</h1>
-          <p>Create review automation for a GitHub repository and see the routes already managed by this addon.</p>
+          <h1>コードレビュー</h1>
+          <p>GitHubのプルリクエストをきっかけに、レビュー用のセッションを自動で開始します。</p>
         </div>
-        <button id="refresh-webhooks" class="secondary-button" type="button">Refresh list</button>
+        <button id="open-create" class="primary-button" type="button"><span aria-hidden="true">＋</span> 新規作成</button>
       </header>
 
       <div id="status" class="status" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
 
-      <div class="workspace">
-        <form id="review-form" class="panel create-panel">
-          <div class="panel-heading">
-            <div><h2>Create review webhook</h2><p>Choose when ccplant starts a focused review session.</p></div>
+      <section class="panel list-panel" aria-labelledby="webhooks-heading">
+        <div class="panel-heading">
+          <div><h2 id="webhooks-heading">レビュー設定</h2><p>このアドオンで作成したWebhookの一覧です。</p></div>
+          <div class="list-actions">
+            <span id="webhook-count" class="count" aria-label="設定数">0件</span>
+            <button id="refresh-webhooks" class="secondary-button" type="button">再読み込み</button>
           </div>
-
-          <section class="form-section" aria-labelledby="source-heading">
-            <div class="section-heading"><span>1</span><div><h3 id="source-heading">Repository</h3><p>Events are accepted from this repository only.</p></div></div>
-            <label class="field"><span>Repository</span><input name="repository" required maxlength="200" pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" placeholder="acme/payments" autocomplete="off"><small>Use the exact owner/repository name.</small></label>
-          </section>
-
-          <section class="form-section" aria-labelledby="moment-heading">
-            <div class="section-heading"><span>2</span><div><h3 id="moment-heading">Review triggers</h3><p>Select one or more GitHub events.</p></div></div>
-            <fieldset class="trigger-grid"><legend class="sr-only">Review triggers</legend>
-              <label class="trigger"><input type="checkbox" name="trigger" value="opened" checked><span class="trigger-check">✓</span><span><strong>PR created</strong><small>Pull request opened</small></span></label>
-              <label class="trigger"><input type="checkbox" name="trigger" value="labeled"><span class="trigger-check">✓</span><span><strong>Label added</strong><small>Selected label applied</small></span></label>
-              <label class="trigger"><input type="checkbox" name="trigger" value="commented"><span class="trigger-check">✓</span><span><strong>PR comment</strong><small>New comment posted</small></span></label>
-            </fieldset>
-            <label id="label-row" class="field compact" hidden><span>Trigger label</span><input name="label" maxlength="100" placeholder="needs-review"><small>Exact, case-sensitive GitHub label.</small></label>
-            <label class="switch-row"><input type="checkbox" name="authorOnly"><span class="switch" aria-hidden="true"></span><span><strong>Only when the PR author performs the action</strong><small>Ignore comments and label actions from other people.</small></span></label>
-          </section>
-
-          <section class="form-section" aria-labelledby="session-heading">
-            <div class="section-heading"><span>3</span><div><h3 id="session-heading">Review session</h3><p>Use a profile and skill-only prompt.</p></div></div>
-            <label class="field"><span>Session profile</span><select id="profile" name="profile" required><option value="">Loading profiles…</option></select></label>
-            <label class="field"><span>Skill slash commands</span><textarea id="commands" name="commands" required rows="3" spellcheck="false" placeholder="/review-pr&#10;/check-tests">/review-pr</textarea><small>One command per line. Arguments and free-form text are not accepted.</small></label>
-          </section>
-
-          <div class="summary" aria-labelledby="summary-heading">
-            <h3 id="summary-heading">Review route</h3>
-            <dl>
-              <div><dt>Repository</dt><dd id="summary-repository">owner/repository</dd></div>
-              <div><dt>Starts on</dt><dd id="summary-triggers">PR created</dd></div>
-              <div><dt>Profile</dt><dd id="summary-profile">Loading profiles…</dd></div>
-              <div><dt>Prompt</dt><dd id="summary-commands" class="commands">/review-pr</dd></div>
-            </dl>
-            <button id="create" type="button">Create review webhook</button>
-          </div>
-        </form>
-
-        <section class="panel list-panel" aria-labelledby="webhooks-heading">
-          <div class="panel-heading">
-            <div><h2 id="webhooks-heading">Review webhooks</h2><p>Webhook routes created by this addon.</p></div>
-            <span id="webhook-count" class="count">0</span>
-          </div>
-          <div id="webhook-loading" class="empty-state">Loading review webhooks…</div>
-          <div id="webhook-empty" class="empty-state" hidden>No review webhooks yet. Create one to see it here.</div>
-          <ul id="webhook-list" class="webhook-list" aria-live="polite"></ul>
-        </section>
-      </div>
+        </div>
+        <div id="webhook-loading" class="empty-state">レビュー設定を読み込んでいます…</div>
+        <div id="webhook-empty" class="empty-state" hidden>
+          <div class="empty-mark" aria-hidden="true">⌁</div>
+          <h3>レビュー設定はまだありません</h3>
+          <p>対象のリポジトリと開始条件を選ぶだけで作成できます。</p>
+          <button id="empty-create" class="secondary-button" type="button">最初の設定を作成</button>
+        </div>
+        <ul id="webhook-list" class="webhook-list" aria-live="polite"></ul>
+      </section>
     </main>
+
+    <dialog id="create-dialog" aria-labelledby="create-title">
+      <form id="review-form" class="guide" method="dialog">
+        <header class="guide-header">
+          <div><p id="step-label" class="step-label">ステップ 1 / 4</p><h2 id="create-title">レビュー設定を新規作成</h2></div>
+          <button id="close-create" class="icon-button" type="button" aria-label="閉じる">×</button>
+        </header>
+
+        <ol class="progress" aria-label="作成の進み具合">
+          <li data-progress="1" aria-current="step"><span>1</span><strong>リポジトリ</strong></li>
+          <li data-progress="2"><span>2</span><strong>開始条件</strong></li>
+          <li data-progress="3"><span>3</span><strong>実行内容</strong></li>
+          <li data-progress="4"><span>4</span><strong>確認</strong></li>
+        </ol>
+
+        <div class="guide-body">
+          <section class="guide-step" data-step="1" aria-labelledby="repository-heading">
+            <div class="step-heading"><h3 id="repository-heading">レビューするリポジトリ</h3><p>GitHubのオーナー名とリポジトリ名を入力してください。</p></div>
+            <label class="field"><span>リポジトリ</span><input name="repository" required maxlength="200" pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" placeholder="ccplant/addons" autocomplete="off"><small><code>owner/repository</code> の形式で入力します。</small></label>
+          </section>
+
+          <section class="guide-step" data-step="2" aria-labelledby="trigger-heading" hidden>
+            <div class="step-heading"><h3 id="trigger-heading">レビューを始めるタイミング</h3><p>1つ以上選択してください。複数の条件を組み合わせられます。</p></div>
+            <fieldset class="trigger-grid"><legend class="sr-only">レビューの開始条件</legend>
+              <label class="trigger"><input type="checkbox" name="trigger" value="opened" checked><span class="trigger-check">✓</span><span><strong>PRが作成されたとき</strong><small>新しいプルリクエストを検知します</small></span></label>
+              <label class="trigger"><input type="checkbox" name="trigger" value="labeled"><span class="trigger-check">✓</span><span><strong>ラベルが付いたとき</strong><small>指定したラベルの追加を検知します</small></span></label>
+              <label class="trigger"><input type="checkbox" name="trigger" value="commented"><span class="trigger-check">✓</span><span><strong>コメントされたとき</strong><small>PRへの新しいコメントを検知します</small></span></label>
+            </fieldset>
+            <label id="label-row" class="field compact" hidden><span>対象のラベル</span><input name="label" maxlength="100" placeholder="needs-review"><small>大文字・小文字を区別して完全一致します。</small></label>
+            <label class="switch-row"><input type="checkbox" name="authorOnly"><span class="switch" aria-hidden="true"></span><span><strong>PRの作成者による操作だけを対象にする</strong><small>ほかのユーザーによるコメントやラベル操作では開始しません。</small></span></label>
+          </section>
+
+          <section class="guide-step" data-step="3" aria-labelledby="session-heading" hidden>
+            <div class="step-heading"><h3 id="session-heading">レビューで実行する内容</h3><p>セッションプロファイルと、実行するスキルを選びます。</p></div>
+            <label class="field"><span>セッションプロファイル</span><select id="profile" name="profile" required><option value="">プロファイルを読み込んでいます…</option></select></label>
+            <label class="field"><span>実行するスキルコマンド</span><textarea id="commands" name="commands" required rows="3" spellcheck="false" placeholder="/review-pr&#10;/check-tests">/review-pr</textarea><small>1行に1つ、スラッシュコマンドだけを入力してください。引数や通常の文章は使用できません。</small></label>
+          </section>
+
+          <section class="guide-step" data-step="4" aria-labelledby="confirm-heading" hidden>
+            <div class="step-heading"><h3 id="confirm-heading">設定内容を確認</h3><p>作成すると、GitHubに登録するWebhook URLとシークレットが表示されます。</p></div>
+            <dl class="summary">
+              <div><dt>リポジトリ</dt><dd id="summary-repository">owner/repository</dd></div>
+              <div><dt>開始条件</dt><dd id="summary-triggers">PRが作成されたとき</dd></div>
+              <div><dt>プロファイル</dt><dd id="summary-profile">未選択</dd></div>
+              <div><dt>スキル</dt><dd id="summary-commands" class="commands">/review-pr</dd></div>
+            </dl>
+            <div class="confirm-note"><strong>作成後の操作</strong><span>ccplantに表示されるシークレットをGitHub側のWebhook設定へ登録してください。</span></div>
+          </section>
+          <div id="guide-error" class="guide-error" role="alert" hidden></div>
+        </div>
+
+        <footer class="guide-footer">
+          <button id="guide-cancel" class="secondary-button" type="button">キャンセル</button>
+          <div>
+            <button id="guide-back" class="secondary-button" type="button" hidden>戻る</button>
+            <button id="guide-next" class="primary-button" type="button">次へ</button>
+            <button id="create" class="primary-button" type="button" hidden>レビュー設定を作成</button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
     <script type="module" src="./app.js"></script>
   </body>
 </html>
