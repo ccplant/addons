@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "permissions": {
+    "capabilities": [
+      "schedules.create",
+      "schedules.openchat",
+      "schedules.read",
+      "session-profiles.read"
+    ],
+    "tag_policy": {
+      "required": { "purpose": "personal-assistant" },
+      "visible_keys": ["purpose"]
+    }
+  }
+}

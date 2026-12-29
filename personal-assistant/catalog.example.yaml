@@ -1,0 +1,19 @@
+addons:
+  personal-assistant:
+    enabled: true
+    display_name: パーソナルアシスタント
+    description: 個人チャットで相談を続け、希望時のみ平日にフォローする
+    publisher: ccplant
+    ui_origin: https://personal-assistant.addons.example.net
+    access: authenticated
+    capabilities:
+      - schedules.create
+      - schedules.openchat
+      - schedules.read
+      - session-profiles.read
+    tag_policy:
+      required:
+        purpose: personal-assistant
+      visible_keys:
+        - purpose
+    manifest_digest: 807d2600e92e98d85f1b08c937af53c92a2e085c037269794e33bf443fc6c0f5

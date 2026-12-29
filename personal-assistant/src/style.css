@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.7 system-ui, sans-serif; overflow-wrap: anywhere; }
+main.cc-page__content { max-width: 34rem; padding-block: clamp(1rem, 7vh, 5rem); }
+section {
+  background: var(--cc-color-surface);
+  padding: clamp(1rem, 5vw, 2rem);
+  border: 1px solid var(--cc-color-border);
+  border-radius: var(--cc-radius-surface);
+}
+svg { color: var(--cc-color-accent); background: var(--cc-color-accent-soft); border-radius: 30%; padding: 4px; }
+h1.cc-page-intro__title { font-size: clamp(1.15rem, 5vw, 1.45rem); margin: .6rem 0; }
+p { font-size: .94rem; color: var(--cc-color-text-muted); margin: .5rem 0; }
+p.note { font-size: .84rem; }
+label { display: block; margin-top: 1.4rem; font-size: .91rem; font-weight: 600; }
+.cc-tag { margin-inline-start: .4rem; max-width: 100%; white-space: normal; }
+select, input[type=time] {
+  display: block; width: 100%; min-width: 0; margin-top: .45rem;
+  background: var(--cc-color-surface); color: inherit; font: 400 1rem system-ui;
+  border: 1px solid var(--cc-color-border-strong); border-radius: var(--cc-radius-control);
+  padding: .65rem; min-height: 2.9rem;
+}
+:is(input, select):focus-visible { outline: none; box-shadow: var(--cc-focus-ring); }
+button.cc-action { margin-top: 1.3rem; width: 100%; min-height: 3rem; white-space: normal; }
+
+.opt { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+.opt input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--cc-color-accent); }
