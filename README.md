@@ -5,7 +5,7 @@ Official frontend-only addons for ccplant. Each addon lives in its own top-level
 ```text
 addons/
 ├── code-review/
-└── <future-addon>/
+└── personal-assistant/
 ```
 
 An addon must communicate with ccplant only through the versioned capability broker. It must not receive credentials or call ccplant APIs directly. See the README inside each directory for its capabilities, build command, deployment boundary, and release requirements.
@@ -17,3 +17,4 @@ Each addon publishes `/.well-known/ccplant-addon.json`. This manifest declares t
 | Directory | Purpose |
 | --- | --- |
 | [`code-review/`](./code-review/) | Start skill-constrained review sessions from GitHub pull request events. |
+| [`personal-assistant/`](./personal-assistant/) | Set up a personal assistant with optional weekday follow-ups and reopen its native chat. |
